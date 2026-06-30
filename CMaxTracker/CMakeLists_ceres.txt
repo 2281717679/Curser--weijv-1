@@ -1,0 +1,85 @@
+# CMake configuration for building with Ceres
+# Usage: 
+#   mkdir build && cd build
+#   cmake .. -DCMAKE_TOOLCHAIN_FILE=F:/RuanJian/VisualStudio/vcpkg/scripts/buildsystems/vcpkg.cmake
+#   cmake --build . --config Release
+
+cmake_minimum_required(VERSION 3.16)
+project(CMaxTracker_Ceres VERSION 1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+# Find packages
+find_package(Ceres REQUIRED)
+find_package(OpenCV REQUIRED)
+find_package(OpenMP REQUIRED)
+find_package(Threads REQUIRED)
+
+# Include directories
+include_directories(
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/third_party/imgui
+    ${CERES_INCLUDE_DIRS}
+    ${OpenCV_INCLUDE_DIRS}
+)
+
+# Source files
+set(CORE_SOURCES
+    src/cmax_engine.cpp
+    src/cmax_engine_ceres.cpp
+    src/cmax_engine_opencl.cpp
+    src/visualizer.cpp
+)
+
+set(IMGUI_SOURCES
+    third_party/imgui/imgui.cpp
+    third_party/imgui/imgui_draw.cpp
+    third_party/imgui/imgui_tables.cpp
+    third_party/imgui/imgui_widgets.cpp
+    third_party/imgui/imgui_impl_win32.cpp
+    third_party/imgui/imgui_impl_opengl2.cpp
+)
+
+# Main GUI executable
+add_executable(CMaxTracker_GUI_Ceres
+    src/main_gui.cpp
+    ${CORE_SOURCES}
+    ${IMGUI_SOURCES}
+)
+
+target_link_libraries(CMaxTracker_GUI_Ceres
+    ${OpenCV_LIBS}
+    ${CERES_LIBRARIES}
+    OpenMP::OpenMP_CXX
+    Threads::Threads
+    opengl32
+    gdi32
+    shell32
+    ole32
+)
+
+# Link directories for Dvsense SDK
+target_link_directories(CMaxTracker_GUI_Ceres PRIVATE
+    "F:/Curser-weijv-1/DvsenseDriver/lib"
+)
+
+target_link_libraries(CMaxTracker_GUI_Ceres
+    optimized:DvsenseBase
+    optimized:DvsenseDriver
+    optimized:DvsenseHal
+    debug:DvsenseBased
+    debug:DvsenseDriverd
+    debug:DvsenseHald
+)
+
+# Install
+target_compile_definitions(CMaxTracker_GUI_Ceres PRIVATE
+    _CRT_SECURE_NO_WARNINGS
+    NOMINMAX
+    _USE_MATH_DEFINES
+)
+
+if(MSVC)
+    target_compile_options(CMaxTracker_GUI_Ceres PRIVATE /W3 /MP)
+endif()

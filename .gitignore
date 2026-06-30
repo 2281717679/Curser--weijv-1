@@ -1,0 +1,37 @@
+# 排除的目录
+DvsenseDriver/
+opencv/
+.vs/
+
+# 参考文档中只保留 .md 文件
+参考文档/*.raw
+参考文档/*.cmax
+参考文档/*.csv
+参考文档/*.pdf
+参考文档/*.ini
+参考文档/*.tmp
+参考文档/*.dsmark.tmp
+
+# 构建输出
+*.exe
+*.dll
+*.pdb
+*.ilk
+*.lib
+*.exp
+build/
+Debug/
+Release/
+x64/
+x86/
+
+# Visual Studio
+*.vcxproj.user
+*.suo
+*.user
+FileContentIndex/
+
+# 临时文件
+*.log
+*.tmp
+*.temp
